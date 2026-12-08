@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 · 守卫一方</title>
+<link rel="stylesheet" href="/portal/static/portal.css?v=__PORTAL_VERSION__">
+</head>
+<body>
+<header class="topbar"><div class="brand">守卫一方 <small>综合聚合平台</small></div></header>
+<div class="login-box">
+  <h2>管理员登录</h2>
+  <p>登录后可使用站内消息与数据上传功能。</p>
+  <form id="f">
+    <label for="pwd">访问密码</label>
+    <input type="password" id="pwd" placeholder="请输入访问密码" autofocus>
+    <button class="btn" type="submit" style="width:100%;margin-top:18px">登录</button>
+    <div class="err" id="err"></div>
+  </form>
+</div>
+<script>
+document.getElementById('f').onsubmit = async e => {
+  e.preventDefault();
+  const pwd = document.getElementById('pwd').value;
+  const r = await fetch('/portal/api/login', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({password: pwd})
+  });
+  if (r.ok) {
+    const next = new URLSearchParams(location.search).get('next') || '__PORTAL_HOME__';
+    location.href = next.startsWith('/') && !next.startsWith('//') ? next : '/';
+  }
+  else { const d = await r.json().catch(()=>({})); document.getElementById('err').textContent = d.detail || '登录失败'; }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+{
+  "base_url": "http://127.0.0.1:8091",
+  "timestamp": "2026-12-08T17:04:59",
+  "total": 81,
+  "passed": 79,
+  "failed": 2,
+  "results": [
+    {
+      "group": "A 公开资源",
+      "name": "聚合首页",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "group": "A 公开资源",
+      "name": "登录页",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "group": "A 公开资源",
+      "name": "小游戏页",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "group": "A 公开资源",
+      "name": "健康检查",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "group": "A 公开资源",
+      "name": "门户样式",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "group": "A 公开资源",
+      "name": "首页博客入口渲染",
+      "ok": true,
+      "detail": "找到博客链接"
+    },
+    {
+      "group": "B 鉴权-页面",
+      "name": "看板页未登录跳转",
+      "ok": true,
+      "detail": "HTTP 302 -> /login/?next=%2Fdashboard%2F"
+    },
+    {
+      "group": "B 鉴权-页面",
+      "name": "IGV页未登录跳转",
+      "ok": true,
+      "detail": "HTTP 302 -> /login/?next=%2Figv%2F"
+    },
+    {
+      "group": "B 鉴权-页面",
+      "name": "消息页未登录跳转",
+      "ok": true,
+      "detail": "HTTP 302 -> /login/?next=%2Fmessages%2F"
+    },
+    {
+      "group": "B 鉴权-API",
+      "name": "看板API未登录401",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "group": "B 鉴权-API",
+      "name": "IGV API未登录401",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "group": "B 鉴权-API",
+      "name": "消息API未登录401",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "group": "C 登录",
+      "name": "错误密码拒绝",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "group": "C 登录",
+      "name": "正确密码登录",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "group": "C 登录",
+      "name": "会话状态",
+      "ok": true,
+      "detail": "logged_in=True"
+    },
+    {
+      "group": "C 登录",
+      "name": "看板页登录后放行",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "group": "C 登录",
+      "name": "IGV页登录后放行",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "group": "C 登录",
+      "name": "消息页登录后放行",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "group": "C 登录",
+      "name": "next 回跳逻辑",
+      "ok": true,
+      "detail": "登录页含 next 处理"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/version",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/data/imports",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/dashboard/filters",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/dashboard/summary",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/dashboard/ships",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/dashboard/containers",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/charts/trend",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/charts/container-type",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/charts/container-size",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/charts/load-discharge",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/charts/load-discharge-status",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/charts/crane-distribution",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/charts/ship-rankings",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/charts/route-distribution",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/charts/trade-distribution",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/charts/efficiency-scatter",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/charts/correlation-heatmap",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/charts/crane-route-efficiency",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/analysis/optimization-benchmarks",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/analysis/optimization-diagnosis",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/analysis/route-list",
+      "ok": true,
+      "detail": "HTTP 200 code=0"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/analysis/efficiency-factors",
+      "ok": false,
+      "detail": "HTTP 500 non-json"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/analysis/scatter/efficiency",
+      "ok": false,
+      "detail": "HTTP 500 non-json"
+    },
+    {
+      "group": "D 看板API",
+      "name": "/api/v1/analysis/boxplot/efficiency",
+      "ok": true,
+      "detail": "HTTP 200 code=1"
+    },
+    {
+      "group": "E IGV",
+      "name": "bootstrap 聚合",
+      "ok": true,
+      "detail": "HTTP 200 keys=24"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/health",
+      "ok": true,
+      "detail": "HTTP 200 bytes=71"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/config",
+      "ok": true,
+      "detail": "HTTP 200 bytes=241"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/data",
+      "ok": true,
+      "detail": "HTTP 200 bytes=88"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m1/overview",
+      "ok": true,
+      "detail": "HTTP 200 bytes=88"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m1/qc-volume",
+      "ok": true,
+      "detail": "HTTP 200 bytes=1043"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m1/qc-efficiency",
+      "ok": true,
+      "detail": "HTTP 200 bytes=1172"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m1/ship-dist",
+      "ok": true,
+      "detail": "HTTP 200 bytes=1321"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m1/qc-volume-by-truck",
+      "ok": true,
+      "detail": "HTTP 200 bytes=1366"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m1/qc-efficiency-by-truck",
+      "ok": true,
+      "detail": "HTTP 200 bytes=1391"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m2/overview",
+      "ok": true,
+      "detail": "HTTP 200 bytes=303"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m2/route-overview",
+      "ok": true,
+      "detail": "HTTP 200 bytes=348"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m2/route-volume-chart",
+      "ok": true,
+      "detail": "HTTP 200 bytes=1530"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m2/route-efficiency-chart",
+      "ok": true,
+      "detail": "HTTP 200 bytes=1547"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m2/route-share-chart",
+      "ok": true,
+      "detail": "HTTP 200 bytes=1519"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m2/route-details",
+      "ok": true,
+      "detail": "HTTP 200 bytes=1880"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/ships",
+      "ok": true,
+      "detail": "HTTP 200 bytes=71984"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/qc-stats",
+      "ok": true,
+      "detail": "HTTP 200 bytes=640"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m3/overview",
+      "ok": true,
+      "detail": "HTTP 200 bytes=337"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m3/module-a",
+      "ok": true,
+      "detail": "HTTP 200 bytes=629"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m3/module-b",
+      "ok": true,
+      "detail": "HTTP 200 bytes=332"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/chart/m3-box",
+      "ok": true,
+      "detail": "HTTP 200 bytes=1948"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m4/overview",
+      "ok": true,
+      "detail": "HTTP 200 bytes=356"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m4/driver-comparison",
+      "ok": true,
+      "detail": "HTTP 200 bytes=1798"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m4/unmanned-trend",
+      "ok": true,
+      "detail": "HTTP 200 bytes=1470"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m4/trend-table",
+      "ok": true,
+      "detail": "HTTP 200 bytes=540"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m5/overview",
+      "ok": true,
+      "detail": "HTTP 200 bytes=302"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/daily",
+      "ok": true,
+      "detail": "HTTP 200 bytes=736"
+    },
+    {
+      "group": "E IGV",
+      "name": "/igv/api/m5/summary",
+      "ok": true,
+      "detail": "HTTP 200 bytes=201"
+    },
+    {
+      "group": "F 消息",
+      "name": "创建消息",
+      "ok": true,
+      "detail": "HTTP 200 id=7"
+    },
+    {
+      "group": "F 消息",
+      "name": "列出消息",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "group": "F 消息",
+      "name": "标记已读",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "group": "F 消息",
+      "name": "删除消息",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "group": "F 消息",
+      "name": "运行状态",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "group": "G 小游戏",
+      "name": "页面加载",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "group": "G 小游戏",
+      "name": "2048内容存在",
+      "ok": true,
+      "detail": "关键字匹配"
+    },
+    {
+      "group": "G 小游戏",
+      "name": "贪吃蛇内容存在",
+      "ok": true,
+      "detail": "关键字匹配"
+    },
+    {
+      "group": "G 小游戏",
+      "name": "记忆翻牌内容存在",
+      "ok": true,
+      "detail": "关键字匹配"
+    }
+  ]
+}

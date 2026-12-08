@@ -1,0 +1,736 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IGV Dashboard __IGV_VERSION__</title>
+  <link rel="icon" type="image/svg+xml" href="/igv/assets/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <script src="/igv/js/echarts.min.js?v=__IGV_VERSION__"></script>
+  <script src="/igv/js/charts.js?v=__IGV_VERSION__"></script>
+  <style>
+    :root {
+      --bg-start: #eaeff5; --bg-end: #e3e9f0;
+      --surface: #ffffff; --surface-raised: #f8f9fb;
+      --primary: #1e3a5f; --primary-light: #2c5282; --primary-lighter: #3b5998;
+      --primary-bg: rgba(30,58,95,0.05);
+      --success: #059669; --success-light: #34d399;
+      --warn: #d97706; --warn-light: #fbbf24;
+      --danger: #dc2626; --danger-light: #f87171;
+      --text: #1a1a2e; --text-secondary: #64748b; --text-muted: #94a3b8;
+      --border: #e2e8f0; --border-strong: #cbd5e1;
+      --radius: 10px; --radius-sm: 6px;
+      --shadow-sm: 0 1px 2px rgba(15,23,42,0.04);
+      --shadow-md: 0 4px 12px rgba(15,23,42,0.06), 0 1px 3px rgba(15,23,42,0.04);
+      --shadow-lg: 0 8px 24px rgba(15,23,42,0.08), 0 2px 6px rgba(15,23,42,0.04);
+      --content-width: 680px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, var(--bg-start) 0%, var(--bg-end) 100%);
+      background-attachment: fixed;
+      color: var(--text); font-size: 13px; line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== Print Header/Footer (hidden on screen) ===== */
+    .print-header, .print-footer { display: none; }
+
+    /* ===== Navbar ===== */
+    .navbar {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px; height: 54px; display: flex; align-items: center;
+      gap: 20px; position: sticky; top: 0; z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+    .navbar-title {
+      font-size: 17px; font-weight: 700; color: var(--primary);
+      letter-spacing: -0.3px; white-space: nowrap;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .navbar-title::before {
+      content: ''; display: inline-block; width: 3px; height: 18px;
+      background: var(--primary); border-radius: 2px;
+    }
+    .nav-links { display: flex; gap: 3px; overflow-x: auto; }
+    .nav-links a {
+      padding: 7px 18px; border: none; background: transparent;
+      border-radius: var(--radius-sm); cursor: pointer;
+      font-family: inherit; font-size: 13px; font-weight: 500;
+      color: var(--text-secondary); white-space: nowrap;
+      transition: all .2s ease; text-decoration: none;
+    }
+    .nav-links a:hover { color: var(--text); background: var(--primary-bg); }
+    .nav-links a.active {
+      background: var(--primary); color: #fff;
+      box-shadow: 0 2px 8px rgba(30,58,95,0.25);
+    }
+    .nav-status {
+      margin-left: auto; font-size: 11px; font-weight: 500;
+      color: var(--text-muted); display: flex; align-items: center; gap: 6px;
+      font-family: 'JetBrains Mono', monospace; letter-spacing: 0.3px;
+    }
+    .nav-status .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 6px rgba(5,150,105,0.4);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(0.85); }
+    }
+
+    /* ===== Main ===== */
+    .main { max-width: 1440px; margin: 0 auto; padding: 22px 24px 32px; }
+
+    /* ===== Section ===== */
+    .section { margin-bottom: 40px; }
+    .section-title {
+      font-size: 18px; font-weight: 700; color: var(--primary);
+      margin-bottom: 20px; padding-bottom: 10px;
+      border-bottom: 2px solid var(--border-strong);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* ===== Card base ===== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      transition: box-shadow .2s ease;
+    }
+
+    /* ===== KPI ===== */
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px 16px;
+      box-shadow: var(--shadow-md);
+      position: relative; overflow: hidden;
+    }
+    .kpi-card::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 4px; border-radius: var(--radius) 0 0 var(--radius);
+    }
+    .kpi-card[data-color="primary"]::before { background: var(--primary); }
+    .kpi-card[data-color="success"]::before { background: var(--success); }
+    .kpi-card[data-color="warn"]::before { background: var(--warn); }
+    .kpi-card[data-color="danger"]::before { background: var(--danger); }
+    .kpi-label {
+      font-size: 11px; font-weight: 600; color: var(--text-secondary);
+      margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.8px;
+    }
+    .kpi-value { font-size: 26px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .kpi-card[data-color="primary"] .kpi-value { color: var(--primary); }
+    .kpi-card[data-color="success"] .kpi-value { color: var(--success); }
+    .kpi-card[data-color="warn"] .kpi-value { color: var(--warn); }
+    .kpi-card[data-color="danger"] .kpi-value { color: var(--danger); }
+    .kpi-unit { font-size: 12px; font-weight: 500; color: var(--text-muted); margin-left: 4px; }
+
+    /* ===== M5-SUM ===== */
+    .summary-block { margin-bottom: 22px; }
+    .summary-total {
+      background: var(--primary);
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding: 14px 24px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .summary-total .code {
+      font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.5);
+      font-family: 'JetBrains Mono', monospace; letter-spacing: 0.5px;
+    }
+    .summary-total .label {
+      font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.7);
+      margin-right: 8px;
+    }
+    .summary-total .value {
+      font-size: 15px; font-weight: 700; color: #fff;
+      font-variant-numeric: tabular-nums; letter-spacing: 0.2px;
+    }
+    .summary-detail {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+      border: 1px solid var(--border); border-top: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+      overflow: hidden;
+    }
+    .summary-detail-item {
+      padding: 14px 20px;
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+    }
+    .summary-detail-item:last-child { border-right: none; }
+    .summary-detail-item .indicator {
+      width: 4px; height: 32px; border-radius: 2px; flex-shrink: 0;
+    }
+    .summary-detail-item .indicator.big { background: var(--primary); }
+    .summary-detail-item .indicator.small { background: var(--success); }
+    .summary-detail-item .content { font-size: 13px; color: var(--text); line-height: 1.6; font-variant-numeric: tabular-nums; }
+    .summary-detail-item .content .label { color: var(--text-secondary); font-size: 11px; font-weight: 600; }
+
+    /* ===== Charts ===== */
+    .charts-grid-single { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 14px; }
+    .charts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 14px; }
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 14px;
+      box-shadow: var(--shadow-md);
+    }
+    .chart-title {
+      font-size: 13px; font-weight: 600; color: var(--text);
+      margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .chart-wrap { height: 380px; max-height: 380px; overflow: hidden; }
+    .chart-card { overflow: hidden; }
+    @media print {
+      .chart-wrap { height: 300px !important; max-height: 300px !important; }
+    }
+
+    /* ===== Tables ===== */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 14px;
+    }
+    .table-title {
+      font-size: 13px; font-weight: 600; color: var(--text);
+      margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 6px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    th {
+      padding: 9px 12px; font-weight: 600; font-size: 12px;
+      color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.3px;
+      border-bottom: 2px solid var(--border-strong);
+      background: var(--surface-raised);
+      white-space: nowrap;
+    }
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text); text-align: left;
+      transition: background .15s ease;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover td {
+      background: linear-gradient(90deg, var(--primary-bg), transparent);
+    }
+    td.num, th.num {
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ===== 均匀表格：等宽列布局（统计类表格） ===== */
+    table.tbl-even { table-layout: fixed; }
+    table.tbl-even th, table.tbl-even td {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    /* ===== Tags ===== */
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.2px; }
+    .tag-you { background: rgba(30,58,95,0.08); color: var(--primary-light); }
+    .tag-wu { background: rgba(5,150,105,0.08); color: var(--success); }
+    .tag-total { background: rgba(100,116,139,0.08); color: var(--text-secondary); }
+
+    /* ===== File Loader ===== */
+    .file-loader {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 22px;
+      padding: 12px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+    }
+    .file-loader-label { font-size: 12px; font-weight: 500; color: var(--text-secondary); white-space: nowrap; }
+    .filter-input {
+      padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif; font-size: 13px;
+      outline: none; background: var(--surface-raised);
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .filter-input:focus { border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(30,58,95,0.08); }
+    .load-status { font-size: 12px; font-weight: 500; white-space: nowrap; }
+    .load-status.ok { color: var(--success); }
+    .load-status.error { color: var(--danger); }
+    .loading { text-align: center; padding: 40px; color: var(--text-muted); font-size: 13px; }
+
+    .scroll-table { max-height: 260px; overflow-y: auto; }
+
+    /* ===== Code Labels ===== */
+    .tab-code, .chart-code, .table-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; font-weight: 600;
+      color: var(--text-muted); letter-spacing: 0.5px;
+      margin-right: 6px;
+      background: var(--surface-raised);
+      padding: 2px 5px; border-radius: 3px;
+      border: 1px solid var(--border);
+    }
+    .btn-primary {
+      padding: 7px 18px; border: none; border-radius: var(--radius-sm);
+      background: var(--primary); color: #fff; cursor: pointer;
+      font-family: inherit; font-size: 13px; font-weight: 500;
+      transition: all .15s; box-shadow: 0 2px 6px rgba(30,58,95,0.2);
+    }
+    .btn-primary:hover { background: var(--primary-light); box-shadow: 0 3px 10px rgba(30,58,95,0.3); }
+
+    /* ===== @media print ===== */
+    @media print {
+      /* Page setup: A4 portrait with 0.5in margins */
+      @page { size: A4 portrait; margin: 0.5in; }
+
+      /* Force white background and exact color reproduction */
+      html, body {
+        background: #fff !important;
+        background-attachment: fixed !important;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+
+      /* Hide screen-only elements: navbar, file-loader, buttons */
+      .navbar, .file-loader, .btn-primary, .nav-status,
+      input[type="file"], input[type="text"] {
+        display: none !important;
+      }
+
+      /* Show print header/footer */
+      .print-header, .print-footer { display: block !important; }
+      .print-header {
+        width: 100%; padding: 8px 0;
+        border-bottom: 1px solid #ddd; margin-bottom: 8px;
+        display: flex; justify-content: space-between; align-items: baseline;
+      }
+      .print-header .ph-title { font-size: 14px; font-weight: 700; color: #1a1a2e; }
+      .print-header .ph-meta { font-size: 10px; color: #64748b; font-family: 'JetBrains Mono', monospace; }
+      .print-footer {
+        width: 100%; padding: 8px 0;
+        border-top: 1px solid #ddd; margin-top: 8px;
+        text-align: center; font-size: 10px; color: #64748b;
+        font-family: 'JetBrains Mono', monospace;
+      }
+
+      /* Main area: full width, no max-width constraint */
+      .main { max-width: 100% !important; width: 100% !important; padding: 0; margin: 0; }
+
+      /* Remove shadows, keep borders for structure */
+      .card, .chart-card, .table-card, .kpi-card, .summary-block {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        page-break-inside: avoid !important;
+      }
+
+      /* Charts: fixed height for ECharts, white background, no break inside */
+      /* Charts: fixed height for ECharts, prevent stretch (与 beforeprint 重绘尺寸 698x300 一致) */
+      .chart-wrap {
+        width: 100% !important;
+        height: 300px !important;
+        min-height: 300px !important;
+        max-height: 300px !important;
+        max-width: 100% !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        overflow: hidden !important;
+        position: relative !important;
+      }
+      .chart-wrap canvas, .chart-wrap svg {
+        background: #fff !important;
+        width: 100% !important;
+        height: 300px !important;
+        min-height: 300px !important;
+        max-height: 300px !important;
+      }
+      .chart-wrap > div {
+        width: 100% !important;
+        height: 300px !important;
+        min-height: 300px !important;
+        max-height: 300px !important;
+        position: relative !important;
+      }
+      .charts-grid, .charts-grid-single {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 14px !important;
+      }
+      .chart-card {
+        height: auto !important;
+        min-height: 300px !important;
+        max-height: 300px !important;
+        overflow: hidden !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      /* 打印时滚动容器完整展开（否则表格内容被 max-height 裁剪） */
+      .scroll-table {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+
+      /* Images: responsive, no break inside */
+      img {
+        max-width: 100% !important; height: auto !important;
+        page-break-inside: avoid !important;
+      }
+
+      /* Tables: full width, compact padding, no break inside rows */
+      table { width: 100% !important; font-size: 12px; }
+      th, td { 
+        padding: 6px 8px !important;
+        page-break-inside: avoid !important; 
+      }
+      tbody tr { page-break-inside: avoid !important; }
+
+      /* 表格卡片尽量不跨页（超出整页高度的表格浏览器会自动忽略并正常分页） */
+      .table-card {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      /* Text: black/dark gray for contrast, remove gradients */
+      body, .chart-title, .table-title, .kpi-label, .kpi-value,
+      .summary-total .label, .summary-total .value,
+      .summary-detail-item .content, .summary-detail-item .content .label {
+        color: #1a1a2e !important;
+      }
+      .kpi-card[data-color="primary"] .kpi-value,
+      .kpi-card[data-color="success"] .kpi-value,
+      .kpi-card[data-color="warn"] .kpi-value,
+      .kpi-card[data-color="danger"] .kpi-value {
+        color: #1a1a2e !important;
+      }
+
+      /* Page break control */
+      .print-page-break { page-break-before: always; }
+      .print-no-break { page-break-inside: avoid; }
+
+      /* Table rows keep together */
+      tr { page-break-inside: avoid !important; }
+
+      /* KPI cards on single row */
+      .kpi-row { page-break-inside: avoid !important; }
+
+      /* Summary block keep together */
+      .summary-block { page-break-inside: avoid !important; }
+
+      /* Ensure proper spacing between sections */
+      .chart-card, .table-card { margin-bottom: 16px !important; }
+
+      /* Section spacing */
+      .section { margin-bottom: 24px !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Print Header (screen hidden, print visible) -->
+<div class="print-header">
+  <span class="ph-title">IGV Dashboard</span>
+  <span class="ph-meta" id="print-date"></span>
+</div>
+
+<nav class="navbar">
+  <div class="navbar-title">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e3a5f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-right:8px;display:inline-block">
+      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+      <line x1="3" y1="9" x2="21" y2="9"/>
+      <line x1="9" y1="3" x2="9" y2="21"/>
+    </svg>
+    IGV Dashboard
+  </div>
+  <div class="nav-links">
+    <a href="#section-m1" class="active"><span class="tab-code">M1</span>整体概览</a>
+    <a href="#section-m2"><span class="tab-code">M2</span>船舶明细</a>
+    <a href="#section-m3"><span class="tab-code">M3</span>集卡分析</a>
+    <a href="#section-m4"><span class="tab-code">M4</span>桥时效率</a>
+    <a href="#section-m5"><span class="tab-code">M5</span>日报汇总</a>
+  </div>
+  <div class="nav-status"><span class="dot"></span>LIVE</div>
+</nav>
+
+<div class="main">
+  <div class="file-loader">
+    <span class="file-loader-label">数据文件</span>
+    <input type="text" id="file-path" class="filter-input" style="width:340px" placeholder="粘贴 Excel 路径，或点击选择文件">
+    <label for="file-chooser" class="btn-primary" style="cursor:pointer">选择文件</label>
+    <input type="file" id="file-chooser" accept=".xls,.xlsx" style="display:none">
+    <button id="btn-load" type="button" class="btn-primary">加载</button>
+    <span id="load-status" class="load-status"></span>
+  </div>
+  <div class="file-loader-hint" style="font-size:12px;color:var(--text-muted);margin-top:-8px;margin-bottom:12px;padding-left:76px;">
+    💡 提示：选择文件后会自动加载，也可手动输入路径后点击"加载"按钮
+  </div>
+
+  <!-- ============ M1: 整体概览 ============ -->
+  <section id="section-m1" class="section">
+    <div class="section-title"><span class="tab-code">M1</span>整体概览</div>
+    
+    <!-- M5-SUM -->
+    <div class="summary-block print-no-break">
+      <div class="summary-total">
+        <span class="code">M5-SUM</span>
+        <span class="label">无人集卡作业汇总</span>
+        <span class="value" id="m5s-total">-</span>
+      </div>
+      <div class="summary-detail">
+        <div class="summary-detail-item">
+          <div class="indicator big"></div>
+          <div class="content" id="m5s-big">-</div>
+        </div>
+        <div class="summary-detail-item">
+          <div class="indicator small"></div>
+          <div class="content" id="m5s-small">-</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI -->
+    <div class="kpi-row" id="kpi-m1"></div>
+
+    <div class="charts-grid-single">
+      <div class="chart-card print-no-break">
+        <div class="chart-title"><span class="chart-code">M1-CH1</span>各桥作业量（自然箱）</div>
+        <div class="chart-wrap" id="chart-m1-qc-vol"></div>
+      </div>
+    </div>
+
+    <div class="charts-grid-single">
+      <div class="chart-card print-no-break">
+        <div class="chart-title"><span class="chart-code">M1-CH2</span>各桥平均效率（箱/时）</div>
+        <div class="chart-wrap" id="chart-m1-qc-eff"></div>
+      </div>
+    </div>
+
+    <div class="charts-grid-single">
+      <div class="chart-card print-no-break">
+        <div class="chart-title"><span class="chart-code">M1-CH4</span>各桥有人/无人集卡作业量对比</div>
+        <div class="chart-wrap" id="chart-m1-qc-vol-truck"></div>
+      </div>
+    </div>
+
+    <div class="charts-grid-single">
+      <div class="chart-card print-no-break">
+        <div class="chart-title"><span class="chart-code">M1-CH5</span>各桥有人/无人集卡效率对比</div>
+        <div class="chart-wrap" id="chart-m1-qc-eff-truck"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ M2: 船舶作业明细 ============ -->
+  <section id="section-m2" class="section">
+    <div class="section-title"><span class="tab-code">M2</span>船舶作业明细</div>
+    
+    <!-- KPI -->
+    <div class="kpi-row" id="kpi-m2"></div>
+    
+    <div class="table-card">
+      <div class="table-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span><span class="table-code">M2-TBL</span>船舶作业记录</span>
+        <span style="font-size:12px;color:var(--text-muted);">共 <span id="m2-count">0</span> 条记录</span>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:12px;">
+        <select id="filter-m2-truck" class="filter-input">
+          <option value="">全部集卡类型</option>
+          <option value="有人">有人</option>
+          <option value="无人">无人</option>
+        </select>
+        <select id="filter-m2-qc" class="filter-input">
+          <option value="">全部岸桥</option>
+          <option value="QC01">QC01</option>
+          <option value="QC02">QC02</option>
+          <option value="QC03">QC03</option>
+          <option value="QC04">QC04</option>
+          <option value="QC05">QC05</option>
+          <option value="QC06">QC06</option>
+          <option value="QC07">QC07</option>
+          <option value="QC08">QC08</option>
+          <option value="QC09">QC09</option>
+          <option value="QC10">QC10</option>
+        </select>
+      </div>
+      <div class="scroll-table">
+        <table>
+          <thead>
+            <tr>
+              <th>岸桥</th>
+              <th>船名</th>
+              <th>出口航线</th>
+              <th>内外贸</th>
+              <th class="num">净时(h)</th>
+              <th class="num">作业量</th>
+              <th class="num">桥时效率</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-m2-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============ M2-R: 出口航线分析 ============ -->
+    <!-- KPI -->
+    <div class="kpi-row" id="kpi-m2-route"></div>
+
+    <!-- M2-R1 作业量对比 -->
+    <div class="charts-grid-single">
+      <div class="chart-card print-no-break">
+        <div class="chart-title"><span class="chart-code">M2-R1</span>各航线 有人/无人 作业量对比</div>
+        <div class="chart-wrap" id="chart-m2-route-vol"></div>
+      </div>
+    </div>
+
+    <!-- M2-R2 效率对比 -->
+    <div class="charts-grid-single">
+      <div class="chart-card print-no-break">
+        <div class="chart-title"><span class="chart-code">M2-R2</span>各航线 有人/无人 平均效率对比</div>
+        <div class="chart-wrap" id="chart-m2-route-eff"></div>
+      </div>
+    </div>
+
+    <!-- M2-R3 占比堆叠 -->
+    <div class="charts-grid-single">
+      <div class="chart-card print-no-break">
+        <div class="chart-title"><span class="chart-code">M2-R3</span>各航线 有人/无人 作业量占比</div>
+        <div class="chart-wrap" id="chart-m2-route-share"></div>
+      </div>
+    </div>
+
+    <!-- M2-RT 明细表 -->
+    <div class="table-card">
+      <div class="table-title"><span class="table-code">M2-RT</span>航线对比明细</div>
+      <div class="scroll-table">
+        <table>
+          <thead>
+            <tr>
+              <th>航线名称</th>
+              <th class="num">有人作业量</th>
+              <th class="num">无人作业量</th>
+              <th class="num">合计作业量</th>
+              <th class="num">有人效率</th>
+              <th class="num">无人效率</th>
+              <th class="num">效率差</th>
+              <th class="num">记录数</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-m2-route-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ M3: 集卡分析 ============ -->
+  <section id="section-m3" class="section">
+    <div class="section-title"><span class="tab-code">M3</span>集卡分析</div>
+    
+    <!-- KPI -->
+    <div class="kpi-row" id="kpi-m3"></div>
+    
+    <div class="table-card print-no-break">
+      <div class="table-title"><span class="table-code">M3-A</span>整体作业情况</div>
+      <table id="tbl-m3-a" class="tbl-compact tbl-even">
+        <thead id="tbl-m3-a-head"></thead>
+        <tbody id="tbl-m3-a-body"></tbody>
+      </table>
+    </div>
+    <div class="table-card print-no-break">
+      <div class="table-title"><span class="table-code">M3-B</span>装卸船情况（自然箱）</div>
+      <table id="tbl-m3-b" class="tbl-compact tbl-even">
+        <thead id="tbl-m3-b-head"></thead>
+        <tbody id="tbl-m3-b-body"></tbody>
+      </table>
+    </div>
+    <div class="charts-grid-single">
+      <div class="chart-card print-no-break">
+        <div class="chart-title"><span class="chart-code">M3-CH</span>装卸船对比图</div>
+        <div class="chart-wrap" id="chart-m3-box"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ M4: 桥时效率 ============ -->
+  <section id="section-m4" class="section">
+    <div class="section-title"><span class="tab-code">M4</span>桥时效率</div>
+    
+    <!-- KPI -->
+    <div class="kpi-row" id="kpi-m4"></div>
+    
+    <div class="charts-grid-single">
+      <div class="chart-card print-no-break">
+        <div class="chart-title"><span class="chart-code">M4-D</span>有人集卡 vs 无人集卡 效率对比</div>
+        <div class="chart-wrap" id="chart-m4-driver"></div>
+      </div>
+    </div>
+
+    <div class="charts-grid-single">
+      <div class="chart-card print-no-break">
+        <div class="chart-title"><span class="chart-code">M4-EC</span>无人作业趋势（作业时长柱状图+标准箱折线）</div>
+        <div class="chart-wrap" id="chart-m4-trend"></div>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="table-title"><span class="table-code">M4-ET</span>无人作业趋势统计表</div>
+      <table id="tbl-m4-trend" class="tbl-even">
+        <thead id="tbl-m4-trend-head"></thead>
+        <tbody id="tbl-m4-trend-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ M5: 日报汇总 ============= -->
+  <section id="section-m5" class="section">
+    <div class="section-title"><span class="tab-code">M5</span>日报汇总</div>
+    
+    <!-- KPI -->
+    <div class="kpi-row" id="kpi-m5"></div>
+    
+    <div class="table-card">
+      <div class="table-title"><span class="table-code">M5-TBL</span>日报汇总</div>
+      <table>
+        <thead>
+          <tr>
+            <th>日期</th>
+            <th class="num">总作业量(自然箱)</th>
+            <th class="num">总作业净时(h)</th>
+            <th class="num">平均效率(箱/时)</th>
+            <th class="num">船舶数</th>
+            <th class="num">作业记录数</th>
+          </tr>
+        </thead>
+        <tbody id="tbl-m5-body"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- Print Footer -->
+<div class="print-footer" id="print-footer"></div>
+
+<script>
+// Print header date
+(function() {
+  var d = new Date();
+  var s = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') + ' __IGV_VERSION__';
+  var el = document.getElementById('print-date');
+  if (el) el.textContent = s;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通知中心 · 守卫一方</title>
+<link rel="stylesheet" href="/portal/static/portal.css?v=__PORTAL_VERSION__">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">守卫一方 <small>通知中心</small></div>
+  <nav><a href="/">首页</a><a href="/messages/" class="active">通知中心</a></nav>
+</header>
+<div class="wrap">
+  <div class="row" style="margin-bottom:16px">
+    <div class="section-title" style="margin:0">通知中心 <span class="badge" id="unreadBadge"></span></div>
+    <div class="spacer"></div>
+    <select id="filterCat" style="width:auto" title="按分类筛选">
+      <option value="">全部分类</option>
+      <option>系统</option>
+      <option>分析结果</option>
+      <option>博客动态</option>
+      <option>公告</option>
+      <option>通知</option>
+    </select>
+    <button class="btn ghost sm" id="readAll">全部标为已读</button>
+    <button class="btn sm" id="newBtn">+ 发布通知</button>
+  </div>
+  <div class="panel" id="editor" style="margin-bottom:18px;display:none">
+    <label>标题</label><input id="mTitle" placeholder="通知标题">
+    <label>分类</label><select id="mCat">
+      <option>通知</option><option>系统</option><option>分析结果</option><option>博客动态</option><option>公告</option>
+    </select>
+    <label>内容</label><textarea id="mBody" rows="3" placeholder="通知正文"></textarea>
+    <div class="row" style="margin-top:14px"><button class="btn" id="saveBtn">发布</button><button class="btn ghost" id="cancelBtn">取消</button></div>
+  </div>
+  <div class="panel" id="list"><div class="m">加载中…</div></div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let allItems = [], unread = 0;
+async function api(url, opt){ const r = await fetch(url,opt); if(r.status===401){location.href='/login/?next='+encodeURIComponent(location.pathname);throw 0;} return r.json(); }
+async function load(){
+  const d = await api('/portal/api/messages');
+  allItems = d.items; unread = d.unread; renderList();
+}
+function renderList(){
+  $('#unreadBadge').textContent = unread + ' 条未读';
+  const cat = $('#filterCat').value;
+  const items = cat ? allItems.filter(m=>m.category===cat) : allItems;
+  $('#list').innerHTML = items.length ? items.map(m=>
+    '<div class="msg"><div class="t '+(m.read_flag?'read':'')+'"><span class="dot"></span>'+esc(m.title)+
+    ' <span class="badge">'+esc(m.category)+'</span>'+(m.pinned?' <span class="badge blue">置顶</span>':'')+'</div>'+
+    '<div class="m">'+esc(m.created_at)+'</div><div class="b">'+esc(m.body)+'</div>'+
+    '<div class="row" style="margin-top:8px">'+(m.read_flag?'':'<button class="btn ghost sm" onclick="readOne('+m.id+')">标为已读</button>')+
+    '<button class="btn ghost sm" onclick="del('+m.id+')">删除</button></div></div>').join('') : '<div class="m">'+(cat?'该分类暂无通知':'暂无通知')+'</div>';
+}
+$('#filterCat').onchange = renderList;
+window.readOne = async id => { await api('/portal/api/messages/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}); load(); };
+window.del = async id => { if(!confirm('确认删除这条通知？'))return; await api('/portal/api/messages/'+id,{method:'DELETE'}); load(); };
+$('#readAll').onclick = async ()=>{ await api('/portal/api/messages/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({all:true})}); load(); };
+$('#newBtn').onclick = ()=>{ $('#editor').style.display='block'; $('#mTitle').focus(); };
+$('#cancelBtn').onclick = ()=>{ $('#editor').style.display='none'; };
+$('#saveBtn').onclick = async ()=>{
+  const title=$('#mTitle').value.trim(); if(!title){alert('请输入标题');return;}
+  await api('/portal/api/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,body:$('#mBody').value,category:$('#mCat').value})});
+  $('#editor').style.display='none'; $('#mTitle').value=''; $('#mBody').value=''; load();
+};
+load();
+</script>
+</body>
+</html>

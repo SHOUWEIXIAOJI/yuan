@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>守卫一方 · 综合聚合平台</title>
+<link rel="stylesheet" href="/portal/static/portal.css?v=__PORTAL_VERSION__">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">守卫一方 <small>综合聚合平台</small></div>
+  <nav>
+    <a href="__PORTAL_HOME__" class="active">首页</a>
+    <a href="/dashboard/">数据分析</a>
+    <a href="/igv/">IGV 看板</a>
+    <a href="__BLOG_URL__">博客</a>
+    <a href="/messages/">站内消息 <span id="navUnread"></span></a>
+    <a href="/games/">小游戏</a>
+    <a href="#" id="loginLink">登录</a>
+  </nav>
+</header>
+<div class="wrap">
+  <div class="hero">
+    <h1>欢迎回来</h1>
+    <p>一个入口，汇聚数据分析、IGV 桥时看板、博客与小游戏。数据每日手动更新两次。</p>
+    <div class="meta">
+      <div>数据记录<b id="statRecords">—</b></div>
+      <div>IGV 记录<b id="statIgv">—</b></div>
+      <div>未读消息<b id="statUnread">—</b></div>
+    </div>
+  </div>
+
+  <div class="section-title">平台模块</div>
+  <div class="cards">
+    <a class="card" href="/dashboard/">
+      <div class="icon">📊</div>
+      <div><h3>数据分析平台</h3><p>港口集装箱作业看板：总览、船舶详情、效率分析、数据加载。</p><div class="tag">25 个数据接口 · 进入 →</div></div>
+    </a>
+    <a class="card" href="/igv/">
+      <div class="icon">🚢</div>
+      <div><h3>IGV 桥时看板</h3><p>集卡桥时效率：整体概览、船舶明细、集卡分析、桥时效率、日报汇总。</p><div class="tag">M1–M5 五个模块 · 进入 →</div></div>
+    </a>
+    <a class="card" href="__BLOG_URL__">
+      <div class="icon">✍️</div>
+      <div><h3>博客系统</h3><p>守卫一方 · 项目经理成长日志，AI、敏捷与项目管理文章。</p><div class="tag">63 篇文章 · 进入 →</div></div>
+    </a>
+    <a class="card" href="/games/">
+      <div class="icon">🎮</div>
+      <div><h3>小游戏</h3><p>2048、贪吃蛇、记忆翻牌，忙里偷闲。</p><div class="tag">3 款轻量游戏 · 进入 →</div></div>
+    </a>
+  </div>
+
+  <div class="section-title">最近通知</div>
+  <div class="panel" id="recentMsgs"><div class="m">加载中…</div></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+(async function(){
+  try {
+    const st = await fetch('/portal/api/status').then(r=>r.json());
+    $('#statUnread').textContent = st.unread;
+    if (st.logged_in) {
+      const ms = await fetch('/portal/api/messages?limit=3').then(r=>r.json());
+      $('#recentMsgs').innerHTML = ms.items.length ? ms.items.map(m=>
+        '<div class="msg"><div class="t '+(m.read_flag?'read':'')+'"><span class="dot"></span>'+esc(m.title)+'</div>'+
+        '<div class="m">'+esc(m.category)+' · '+esc(m.created_at)+'</div></div>').join('') : '<div class="m">暂无消息</div>';
+    } else {
+      $('#recentMsgs').innerHTML='<div class="m">登录后可查看平台通知。</div>';
+    }
+  } catch(e) { $('#recentMsgs').innerHTML='<div class="m">服务连接失败</div>'; }
+
+  try {
+    const s = await fetch('/api/v1/dashboard/summary').then(r=>r.json());
+    const d = s.data||{};
+    $('#statRecords').textContent = d.total_containers ?? d.total_records ?? '—';
+  } catch(e){}
+  try {
+    const g = await fetch('/igv/api/health').then(r=>r.json());
+    $('#statIgv').textContent = g.record_count ?? '—';
+  } catch(e){}
+})();
+</script>
+</body>
+</html>

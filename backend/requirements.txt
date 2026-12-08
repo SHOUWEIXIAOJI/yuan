@@ -1,0 +1,18 @@
+# 精确锁定版本 — 来自本地实测 venv（pandas 3.0.6 / numpy 2.5.3 / scipy 1.18.1 / sklearn 1.9.1）
+# 目的：保证 IGV 24 个计算函数、Excel 解析与建表行为在服务器与本地完全一致。
+# 升级时须同时回归 25 个看板 API + IGV 24 函数测试。
+fastapi==0.141.1
+uvicorn==0.53.0
+starlette==1.7.0
+anyio==4.15.1
+sqlalchemy==2.0.54
+pydantic==2.13.5
+pydantic-settings==2.15.0
+python-dotenv==1.2.3
+python-multipart==0.0.32
+numpy==2.5.3
+pandas==3.0.6
+xlrd==2.0.2
+openpyxl==3.1.5
+scipy==1.18.1
+scikit-learn==1.9.1
