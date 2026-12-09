@@ -1,0 +1,11 @@
+[Unit]
+Description=Run stock dashboard update on trading days at 16:05
+
+[Timer]
+OnCalendar=Mon..Fri 16:05:00
+TimeZone=Asia/Shanghai
+Persistent=true
+RandomizedDelaySec=0
+
+[Install]
+WantedBy=timers.target

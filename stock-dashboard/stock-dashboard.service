@@ -1,0 +1,11 @@
+[Unit]
+Description=Stock position dashboard daily update
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=www
+Group=www
+WorkingDirectory=/www/wwwroot/stock-dashboard
+ExecStart=/bin/bash /www/wwwroot/stock-dashboard/run_daily.sh
