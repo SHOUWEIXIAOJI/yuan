@@ -14,6 +14,7 @@ from app.core.config import settings
 # Use optimized service for better performance
 from app.services.data_service_optimized import DataImportServiceOptimized as DataImportService
 from app.utils.excel_parser import ExcelParseError, fix_encoding
+from app.utils import upload_guard
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -44,6 +45,27 @@ def _import_in_thread(temp_path: str, import_id: int, job_id: str = None):
             import_jobs[job_id]["result"] = result
         
         logger.info(f"Background import completed: {result}")
+        # U1: 分析完成事件 → 通知中心 + 可选微信推送（失败不影响主流程）
+        try:
+            from app.portal.events import emit as emit_event
+            from app.portal.push import redact
+            # 从 result 中提取可读摘要，字段缺失时降级为通用文案
+            rows = 0
+            if hasattr(result, "get"):
+                for key in ("rows", "total_rows", "imported", "count"):
+                    v = result.get(key)
+                    if isinstance(v, int):
+                        rows = v
+                        break
+            emit_event(
+                "analysis_done",
+                "数据分析完成",
+                "数据文件导入完成%s，可在数据分析平台查看最新结果。" %
+                ("，共 %d 行" % rows if rows else ""),
+                dedup_key="analysis_%s" % import_id,
+            )
+        except Exception as e:
+            logger.warning("[Event] 分析完成事件写入失败（忽略）: %s", redact(str(e)))
         return result
     except Exception as e:
         logger.exception(f"Background import failed: {e}")
@@ -74,17 +96,22 @@ async def upload_data(
     fixed_filename = fix_encoding(file.filename)
     logger.info(f"Starting upload: {original_filename} -> {fixed_filename}")
     
-    # Validate extension
-    ext = os.path.splitext(fixed_filename)[1].lower()
-    if ext not in (".xls", ".xlsx"):
-        return error(40002, f"文件格式不支持: {ext}，仅支持 .xls / .xlsx")
+    # Validate extension + content magic (S2: 服务端校验，防伪装扩展名)
+    try:
+        ext = upload_guard.check_extension(fixed_filename)
+    except ValueError as e:
+        return error(40002, str(e))
 
     # Validate size (read content length)
     content = await file.read()
     size_mb = len(content) / (1024 * 1024)
     logger.info(f"File size: {size_mb:.2f}MB")
     if size_mb > settings.MAX_UPLOAD_SIZE_MB:
-        return error(40003, f"文件过大: {size_mb:.1f}MB，最大 {settings.MAX_UPLOAD_SIZE_MB}MB")
+        return JSONResponse(status_code=413, content={"code": 40003, "message": "文件超过 %dMB 限制" % settings.MAX_UPLOAD_SIZE_MB, "data": None})
+    try:
+        upload_guard.check_content(content, ext)
+    except ValueError as e:
+        return error(40002, str(e))
 
     # Save to temp file with timestamp to avoid collision
     timestamp = int(time.time() * 1000)
@@ -133,16 +160,21 @@ async def upload_data_async(
     fixed_filename = fix_encoding(file.filename)
     logger.info(f"[Async Upload] Starting job {job_id}: {original_filename} -> {fixed_filename}")
     
-    # Validate extension
-    ext = os.path.splitext(fixed_filename)[1].lower()
-    if ext not in (".xls", ".xlsx"):
-        return error(40002, f"文件格式不支持: {ext}，仅支持 .xls / .xlsx")
+    # Validate extension + content magic (S2)
+    try:
+        ext = upload_guard.check_extension(fixed_filename)
+    except ValueError as e:
+        return error(40002, str(e))
 
     # Validate size
     content = await file.read()
     size_mb = len(content) / (1024 * 1024)
     if size_mb > settings.MAX_UPLOAD_SIZE_MB:
-        return error(40003, f"文件过大: {size_mb:.1f}MB")
+        return JSONResponse(status_code=413, content={"code": 40003, "message": "文件超过 %dMB 限制" % settings.MAX_UPLOAD_SIZE_MB, "data": None})
+    try:
+        upload_guard.check_content(content, ext)
+    except ValueError as e:
+        return error(40002, str(e))
 
     # Save temp file
     timestamp = int(time.time() * 1000)

@@ -19,8 +19,8 @@ class Settings(BaseSettings):
     # Frontend static files — auto-resolved for dev/PyInstaller
     STATIC_DIR: str = ""
 
-    # Upload
-    MAX_UPLOAD_SIZE_MB: int = 40
+    # Upload — 单文件上限 50MB（PRD v1.1 D2）
+    MAX_UPLOAD_SIZE_MB: int = 50
 
     class Config:
         env_file = ".env"

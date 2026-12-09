@@ -204,6 +204,14 @@ async def igv_load_data(file: UploadFile = File(...)):
         if len(content) > max_mb * 1024 * 1024:
             raise HTTPException(status_code=413, detail=f"文件超过 {max_mb:g}MB 限制")
 
+        # S2: 扩展名 + 内容魔数服务端校验，防伪装扩展名
+        from app.utils import upload_guard
+        try:
+            ext = upload_guard.check_extension(file.filename or "")
+            upload_guard.check_content(content, ext)
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
         from app.core.paths import get_uploads_dir
         from starlette.concurrency import run_in_threadpool
 
@@ -221,6 +229,18 @@ async def igv_load_data(file: UploadFile = File(...)):
         _save_igv_config(cfg)
 
         logger.info(f"[IGV] 数据加载成功: {file.filename} | {len(df)} 行 | 已保存至 {saved_path}")
+        # U1: IGV 数据加载完成 → 通知中心 + 可选微信推送（失败不影响主流程）
+        try:
+            from app.portal.events import emit as emit_event
+            from app.portal.push import redact
+            emit_event(
+                "analysis_done",
+                "IGV 数据加载完成",
+                "文件 %s 已加载，共 %d 行，可在 IGV 看板查看。" % (file.filename, len(df)),
+                dedup_key="igv_%s" % timestamp,
+            )
+        except Exception as e:
+            logger.warning("[IGV][Event] 事件写入失败（忽略）: %s", redact(str(e)))
         return {
             "success": True,
             "filename": file.filename,
@@ -230,8 +250,9 @@ async def igv_load_data(file: UploadFile = File(...)):
     except HTTPException:
         raise
     except Exception as e:
+        # S2: 错误细节只记日志，返回通用文案避免泄露服务器路径/堆栈
         logger.error(f"[IGV] 数据加载失败: {e}")
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail="数据解析失败，请检查文件格式是否正确")
 
 class LoadPathRequest(BaseModel):
     path: str

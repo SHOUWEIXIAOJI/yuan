@@ -1,6 +1,7 @@
 """Port Dashboard Backend — FastAPI Application"""
 import os
 import logging
+from datetime import datetime
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -90,7 +91,60 @@ if os.path.exists(igv_static_dir):
 
 @app.get("/health")
 async def health_check():
-    return {"code": 0, "message": "ok", "data": {"status": "healthy"}}
+    """公网健康检查：返回各模块自检状态、版本号、时间戳。
+
+    只做轻量本地探测，不触发业务计算；任何异常都体现在对应模块的 status 上，
+    整体 status=degraded 便于监控快速定位，不因单模块故障返回 500。
+    """
+    import urllib.request
+    import socket
+
+    def probe(name: str, url: str, timeout: float = 2.0) -> dict:
+        try:
+            with urllib.request.urlopen(url, timeout=timeout) as resp:
+                return {"name": name, "status": "ok" if resp.status == 200 else "error",
+                        "http": resp.status}
+        except Exception as e:
+            return {"name": name, "status": "error", "error": type(e).__name__}
+
+    modules = [
+        # portal 自身：能返回该响应即正常，无需再 HTTP 自探测（避免端口/鉴权误判）
+        {"name": "portal", "status": "ok"},
+        # blog 是独立 Node 进程，探测地址可配置（本地开发无博客时为 error，符合预期）
+        probe("blog", os.environ.get("PORTAL_BLOG_HEALTH_URL", "http://127.0.0.1:3000/blog/")),
+    ]
+    # 数据看板 / IGV 与门户同进程：检查前端构建产物是否存在（轻量、无副作用）
+    try:
+        from app.core.paths import get_static_dir
+        dashboard_ok = (get_static_dir() / "index.html").is_file()
+    except Exception:
+        dashboard_ok = False
+    modules.append({"name": "dashboard", "status": "ok" if dashboard_ok else "error"})
+    try:
+        from app.core.paths import get_meipass
+        igv_ok = (get_meipass() / "igv_static" / "index.html").is_file()
+    except Exception:
+        igv_ok = False
+    modules.append({"name": "igv", "status": "ok" if igv_ok else "error"})
+    # 持仓看板：数据文件存在即视为就绪（交易日生成）
+    try:
+        board = os.environ.get("PORTAL_STOCK_BOARD", "/www/wwwroot/stock-dashboard/持仓操作看板.html")
+        modules.append({"name": "stock", "status": "ok" if os.path.isfile(board) else "degraded"})
+    except Exception:
+        modules.append({"name": "stock", "status": "error"})
+
+    # 只有 error 才算故障；degraded（如看板未生成）是可接受的降级状态
+    overall = "healthy" if all(m["status"] in ("ok", "degraded") for m in modules) else "degraded"
+    return {
+        "code": 0,
+        "message": "ok" if overall == "healthy" else "degraded",
+        "data": {
+            "status": overall,
+            "version": __version__,
+            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "modules": modules,
+        },
+    }
 
 
 # --- 聚合门户页面（门户首页 / 登录 / 站内消息 / 小游戏）---

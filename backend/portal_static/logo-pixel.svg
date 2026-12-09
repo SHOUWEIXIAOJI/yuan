@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="守卫一方 像素灯塔">
+  <title>守卫一方</title>
+  <!-- 灯塔光束：向两侧放射 -->
+  <g fill="#F38020">
+    <rect x="0" y="1" width="2" height="1"/>
+    <rect x="14" y="1" width="2" height="1"/>
+    <rect x="2" y="2" width="2" height="1"/>
+    <rect x="12" y="2" width="2" height="1"/>
+  </g>
+  <!-- 灯室顶盖 -->
+  <rect x="4" y="3" width="8" height="1" fill="#12222B"/>
+  <!-- 灯室光源 -->
+  <rect x="5" y="4" width="6" height="2" fill="#F38020"/>
+  <rect x="7" y="4" width="2" height="2" fill="#E6A817"/>
+  <!-- 灯室立柱 -->
+  <rect x="4" y="4" width="1" height="2" fill="#12222B"/>
+  <rect x="11" y="4" width="1" height="2" fill="#12222B"/>
+  <rect x="4" y="6" width="8" height="1" fill="#12222B"/>
+  <!-- 塔身 -->
+  <g fill="#E8E4D9">
+    <rect x="5" y="7" width="6" height="3"/>
+    <rect x="4" y="10" width="8" height="1"/>
+    <rect x="3" y="12" width="10" height="2"/>
+  </g>
+  <!-- 塔身警示带 -->
+  <rect x="4" y="11" width="8" height="1" fill="#F38020"/>
+  <!-- 塔身阴影 -->
+  <rect x="10" y="7" width="1" height="3" fill="#C9C5B8"/>
+  <rect x="11" y="10" width="1" height="1" fill="#C9C5B8"/>
+  <!-- 基座 -->
+  <rect x="2" y="14" width="12" height="1" fill="#12222B"/>
+</svg>

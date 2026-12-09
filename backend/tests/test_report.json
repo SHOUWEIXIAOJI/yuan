@@ -1,9 +1,9 @@
 {
-  "base_url": "http://127.0.0.1:8091",
-  "timestamp": "2026-12-08T17:04:59",
+  "base_url": "https://yuan.xn--fiqs8s",
+  "timestamp": "2026-12-09T21:59:48",
   "total": 81,
-  "passed": 79,
-  "failed": 2,
+  "passed": 81,
+  "failed": 0,
   "results": [
     {
       "group": "A 公开资源",
@@ -231,13 +231,13 @@
       "group": "D 看板API",
       "name": "/api/v1/analysis/optimization-benchmarks",
       "ok": true,
-      "detail": "HTTP 200 code=0"
+      "detail": "HTTP 200 code=1"
     },
     {
       "group": "D 看板API",
       "name": "/api/v1/analysis/optimization-diagnosis",
       "ok": true,
-      "detail": "HTTP 200 code=0"
+      "detail": "HTTP 200 code=1"
     },
     {
       "group": "D 看板API",
@@ -248,14 +248,14 @@
     {
       "group": "D 看板API",
       "name": "/api/v1/analysis/efficiency-factors",
-      "ok": false,
-      "detail": "HTTP 500 non-json"
+      "ok": true,
+      "detail": "HTTP 200 code=1"
     },
     {
       "group": "D 看板API",
       "name": "/api/v1/analysis/scatter/efficiency",
-      "ok": false,
-      "detail": "HTTP 500 non-json"
+      "ok": true,
+      "detail": "HTTP 200 code=1"
     },
     {
       "group": "D 看板API",
@@ -279,25 +279,25 @@
       "group": "E IGV",
       "name": "/igv/api/config",
       "ok": true,
-      "detail": "HTTP 200 bytes=241"
+      "detail": "HTTP 200 bytes=196"
     },
     {
       "group": "E IGV",
       "name": "/igv/api/data",
       "ok": true,
-      "detail": "HTTP 200 bytes=88"
+      "detail": "HTTP 200 bytes=89"
     },
     {
       "group": "E IGV",
       "name": "/igv/api/m1/overview",
       "ok": true,
-      "detail": "HTTP 200 bytes=88"
+      "detail": "HTTP 200 bytes=89"
     },
     {
       "group": "E IGV",
       "name": "/igv/api/m1/qc-volume",
       "ok": true,
-      "detail": "HTTP 200 bytes=1043"
+      "detail": "HTTP 200 bytes=1044"
     },
     {
       "group": "E IGV",
@@ -309,7 +309,7 @@
       "group": "E IGV",
       "name": "/igv/api/m1/ship-dist",
       "ok": true,
-      "detail": "HTTP 200 bytes=1321"
+      "detail": "HTTP 200 bytes=1334"
     },
     {
       "group": "E IGV",
@@ -321,7 +321,7 @@
       "group": "E IGV",
       "name": "/igv/api/m1/qc-efficiency-by-truck",
       "ok": true,
-      "detail": "HTTP 200 bytes=1391"
+      "detail": "HTTP 200 bytes=1390"
     },
     {
       "group": "E IGV",
@@ -339,37 +339,37 @@
       "group": "E IGV",
       "name": "/igv/api/m2/route-volume-chart",
       "ok": true,
-      "detail": "HTTP 200 bytes=1530"
+      "detail": "HTTP 200 bytes=1574"
     },
     {
       "group": "E IGV",
       "name": "/igv/api/m2/route-efficiency-chart",
       "ok": true,
-      "detail": "HTTP 200 bytes=1547"
+      "detail": "HTTP 200 bytes=1596"
     },
     {
       "group": "E IGV",
       "name": "/igv/api/m2/route-share-chart",
       "ok": true,
-      "detail": "HTTP 200 bytes=1519"
+      "detail": "HTTP 200 bytes=1570"
     },
     {
       "group": "E IGV",
       "name": "/igv/api/m2/route-details",
       "ok": true,
-      "detail": "HTTP 200 bytes=1880"
+      "detail": "HTTP 200 bytes=2218"
     },
     {
       "group": "E IGV",
       "name": "/igv/api/ships",
       "ok": true,
-      "detail": "HTTP 200 bytes=71984"
+      "detail": "HTTP 200 bytes=95161"
     },
     {
       "group": "E IGV",
       "name": "/igv/api/qc-stats",
       "ok": true,
-      "detail": "HTTP 200 bytes=640"
+      "detail": "HTTP 200 bytes=684"
     },
     {
       "group": "E IGV",
@@ -381,19 +381,19 @@
       "group": "E IGV",
       "name": "/igv/api/m3/module-a",
       "ok": true,
-      "detail": "HTTP 200 bytes=629"
+      "detail": "HTTP 200 bytes=630"
     },
     {
       "group": "E IGV",
       "name": "/igv/api/m3/module-b",
       "ok": true,
-      "detail": "HTTP 200 bytes=332"
+      "detail": "HTTP 200 bytes=337"
     },
     {
       "group": "E IGV",
       "name": "/igv/api/chart/m3-box",
       "ok": true,
-      "detail": "HTTP 200 bytes=1948"
+      "detail": "HTTP 200 bytes=1953"
     },
     {
       "group": "E IGV",
@@ -405,19 +405,19 @@
       "group": "E IGV",
       "name": "/igv/api/m4/driver-comparison",
       "ok": true,
-      "detail": "HTTP 200 bytes=1798"
+      "detail": "HTTP 200 bytes=1797"
     },
     {
       "group": "E IGV",
       "name": "/igv/api/m4/unmanned-trend",
       "ok": true,
-      "detail": "HTTP 200 bytes=1470"
+      "detail": "HTTP 200 bytes=1517"
     },
     {
       "group": "E IGV",
       "name": "/igv/api/m4/trend-table",
       "ok": true,
-      "detail": "HTTP 200 bytes=540"
+      "detail": "HTTP 200 bytes=669"
     },
     {
       "group": "E IGV",
@@ -429,19 +429,19 @@
       "group": "E IGV",
       "name": "/igv/api/daily",
       "ok": true,
-      "detail": "HTTP 200 bytes=736"
+      "detail": "HTTP 200 bytes=981"
     },
     {
       "group": "E IGV",
       "name": "/igv/api/m5/summary",
       "ok": true,
-      "detail": "HTTP 200 bytes=201"
+      "detail": "HTTP 200 bytes=202"
     },
     {
       "group": "F 消息",
       "name": "创建消息",
       "ok": true,
-      "detail": "HTTP 200 id=7"
+      "detail": "HTTP 200 id=11"
     },
     {
       "group": "F 消息",

@@ -103,3 +103,63 @@ async def del_message(message_id: int, request: Request):
     auth.require_login(request)
     store.delete_message(message_id)
     return {"success": True}
+
+
+@router.post("/events/emit")
+async def emit_event(request: Request, body: dict):
+    """内部事件写入接口（受登录保护）。
+
+    供分析完成、看板生成、系统自检等服务端脚本回调。
+    匿名调用由全局鉴权中间件拦截返回 401；站内消息始终落库，
+    微信推送失败不影响主流程。
+    """
+    auth.require_login(request)
+    from app.portal.events import EVENT_TYPES, emit as emit_event_internal
+
+    event_type = (body.get("event_type") or "").strip()
+    if event_type not in EVENT_TYPES:
+        raise HTTPException(status_code=400, detail="未知事件类型，可用: %s" % ", ".join(EVENT_TYPES))
+    title = (body.get("title") or "").strip()
+    if not title:
+        raise HTTPException(status_code=400, detail="标题不能为空")
+
+    result = emit_event_internal(
+        event_type=event_type,
+        title=title,
+        body=(body.get("body") or "").strip(),
+        dedup_key=(body.get("dedup_key") or "").strip(),
+        push=bool(body.get("push", True)),
+    )
+    # 去掉 message 里的内部字段对外不必要暴露，但保留 id 便于调用方追踪
+    return {"success": True, **result}
+
+
+@router.get("/events/types")
+async def list_event_types(request: Request):
+    """列出可用事件类型（登录保护，供调试与自检脚本核对）。"""
+    auth.require_login(request)
+    from app.portal.events import EVENT_TYPES
+    return {"types": [{"value": k, "category": v} for k, v in EVENT_TYPES.items()]}
+
+
+# ---- 持仓股票手动配置（F-04-01）：当天保存，次日定时任务按新持仓生成 ----
+@router.get("/stock/holdings")
+async def get_holdings(request: Request):
+    auth.require_login(request)
+    from app.portal import holdings
+    return holdings.read()
+
+
+@router.put("/stock/holdings")
+async def put_holdings(request: Request, body: dict):
+    auth.require_login(request)
+    from app.portal import holdings
+    items = body.get("stocks")
+    if not items:
+        raise HTTPException(status_code=400, detail="持仓列表不能为空")
+    try:
+        payload = holdings.write(items)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return {"success": True, **payload,
+            "message": "已保存，将于下一交易日 16:05 按新持仓生成看板"}

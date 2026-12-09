@@ -4,25 +4,150 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>持仓看板 · 守卫一方</title>
-<link rel="stylesheet" href="/portal/static/portal.css?v=__PORTAL_VERSION__">
 <style>
-.board-frame{width:100%;height:calc(100vh - 210px);min-height:620px;border:1px solid var(--border);border-radius:12px;background:#fff}
-.board-note{color:var(--muted);font-size:12px;margin:10px 0 12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+:root{
+  --paper:#FFFFFF;--ink:#1A1A1A;--ink2:#5A5A5A;--accent:#F38020;--canvas:#F7F8FA;
+  --line:#E8EAF0;--sans:'PingFang SC','Microsoft YaHei','Noto Sans SC',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);color:var(--ink);background:var(--canvas);line-height:1.6;font-size:15px}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 28px;border-bottom:1px solid var(--line);background:var(--paper)}
+.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600}
+.brand .logo{width:30px;height:30px;border-radius:6px;image-rendering:pixelated;flex:none}
+.brand small{font-weight:400;font-size:12px;color:var(--ink2);margin-left:2px}
+.nav{display:flex;gap:22px;font-size:14px;color:var(--ink2);flex-wrap:wrap}
+.nav a{padding:6px 0}.nav a:hover{color:var(--ink)}
+.nav a.now{color:var(--ink);font-weight:600;border-bottom:2px solid var(--accent)}
+.nav .login{color:var(--accent);font-weight:600}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 28px 40px}
+.crumb{font-size:12px;color:var(--ink2);margin-bottom:12px}
+.crumb a:hover{color:var(--accent)}
+.board-note{color:var(--ink2);font-size:12px;margin-bottom:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .board-note b{color:var(--accent)}
+.board-note .btn-set{background:var(--accent);color:#fff;border:none;border-radius:7px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+.board-note .btn-set:hover{opacity:.9}
+.board-frame{width:100%;height:calc(100vh - 210px);min-height:560px;border:1px solid var(--line);border-radius:10px;background:#fff}
+/* 持仓设置面板 */
+.modal-mask{position:fixed;inset:0;background:rgba(10,20,26,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal-mask.open{display:flex}
+.modal{background:var(--paper);border-radius:14px;width:min(680px,100%);max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
+.modal-hd h3{font-size:16px}
+.modal-hd .close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--ink2);line-height:1}
+.modal-bd{padding:18px 20px;overflow:auto}
+.modal-tip{font-size:12px;color:var(--ink2);background:var(--canvas);border-radius:8px;padding:10px 12px;margin-bottom:14px;line-height:1.6}
+.hold-row{display:grid;grid-template-columns:1.2fr 1.4fr .9fr 36px;gap:8px;align-items:center;margin-bottom:8px}
+.hold-row input{width:100%;border:1px solid var(--line);border-radius:7px;padding:9px 10px;font-size:14px;font-family:inherit;color:var(--ink);background:var(--paper)}
+.hold-row input:focus{outline:none;border-color:var(--accent)}
+.hold-row .del{background:#FDECEC;color:#C0392B;border:none;border-radius:7px;height:36px;cursor:pointer;font-size:16px}
+.hold-head{display:grid;grid-template-columns:1.2fr 1.4fr .9fr 36px;gap:8px;font-size:12px;color:var(--ink2);margin-bottom:6px;padding:0 2px}
+.modal-ft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-top:1px solid var(--line)}
+.modal-ft .msg{font-size:12px;color:var(--ink2)}
+.btn-add{background:var(--canvas);border:1px dashed var(--line);border-radius:8px;padding:9px;width:100%;cursor:pointer;color:var(--ink2);font-size:13px;font-family:inherit;margin-top:4px}
+.btn-add:hover{border-color:var(--accent);color:var(--accent)}
+.btn-primary{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 22px;font-size:14px;cursor:pointer;font-family:inherit;font-weight:600}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:520px){
+  .hold-row,.hold-head{grid-template-columns:1fr 1fr 32px}
+  .hold-row input:nth-child(3){grid-column:1/3}
+  .hold-head span:nth-child(3){display:none}
+  .modal-bd{padding:14px}
+}
 </style>
 </head>
-<body>
+<body data-selfnav="1">
 <header class="topbar">
-  <div class="brand">守卫一方 <small>综合聚合平台</small></div>
-  <nav><a href="/">首页</a></nav>
+  <div class="brand"><img class="logo" src="/portal/assets/logo-pixel.svg" alt="守卫一方">守卫一方 <small>持仓分析</small></div>
+  <nav class="nav">
+    <a href="/">首页</a>
+    <a href="__BLOG_URL__">博客</a>
+    <a href="/stock/" class="now">持仓</a>
+    <a href="#" id="loginLink" class="login">登录</a>
+  </nav>
 </header>
 <div class="wrap">
   <div class="crumb"><a href="/">← 返回平台首页</a></div>
   <div class="board-note">
     <span>数据由云服务器每交易日 16:05 自动更新 · 适用次日操作建议</span>
-    <span>规则：<b>MA20 管生死</b>（铁律） · <b>RSI6 管节奏</b>（建议）</span>
+    <span>规则：<b>MA20 管生死</b>（铁律） · <b>RSI6 管节奏</b>（建议） · <button class="btn-set" id="btnSet">设置持仓</button></span>
   </div>
-  <iframe class="board-frame" src="/stock/board" title="持仓操作看板"></iframe>
+  <iframe class="board-frame" src="/stock/board" title="持仓操作看板" onload="fitFrame(this)"></iframe>
 </div>
+
+<div class="modal-mask" id="holdModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="设置持仓股票">
+    <div class="modal-hd"><h3>设置持仓股票</h3><button class="close" id="btnClose" aria-label="关闭">×</button></div>
+    <div class="modal-bd">
+      <div class="modal-tip">手动输入代码、名称与股数；ETF 自动按不复权处理。<b>保存后当日看板不变，下一交易日 16:05 起按新持仓生成。</b></div>
+      <div class="hold-head"><span>代码</span><span>名称</span><span>股数</span><span></span></div>
+      <div id="holdRows"></div>
+      <button class="btn-add" id="btnAdd">＋ 添加一行</button>
+    </div>
+    <div class="modal-ft">
+      <span class="msg" id="holdMsg"></span>
+      <button class="btn-primary" id="btnSave">保存设置</button>
+    </div>
+  </div>
+</div>
+<script>
+// 让 iframe 高度自适应内容，避免手机端在 iframe 内部二次滚动。
+function fitFrame(el){
+  try {
+    var doc = el.contentDocument || (el.contentWindow && el.contentWindow.document);
+    if (!doc || !doc.body) return;
+    var h = Math.max(doc.body.scrollHeight, 560) + 8;
+    el.style.height = h + 'px';
+  } catch(e) {}
+}
+
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var mask=$('#holdModal'), rowsBox=$('#holdRows'), msg=$('#holdMsg');
+  function row(v){
+    v=v||{code:'',name:'',shares:''};
+    var d=document.createElement('div'); d.className='hold-row';
+    d.innerHTML='<input class="f-code" placeholder="sh/sz+6位" value="'+esc(v.code)+'">'
+      +'<input class="f-name" placeholder="名称" value="'+esc(v.name)+'">'
+      +'<input class="f-shares" type="number" min="1" placeholder="股数" value="'+esc(v.shares)+'">'
+      +'<button class="del" aria-label="删除">×</button>';
+    d.querySelector('.del').onclick=function(){ d.remove(); };
+    return d;
+  }
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function open(){
+    msg.textContent='';
+    fetch('/portal/api/stock/holdings',{credentials:'same-origin'})
+      .then(function(r){return r.json()})
+      .then(function(cfg){
+        rowsBox.innerHTML='';
+        var list=(cfg.stocks&&cfg.stocks.length)?cfg.stocks:[{code:'',name:'',shares:''}];
+        list.forEach(function(v){rowsBox.appendChild(row(v))});
+        mask.classList.add('open');
+      })
+      .catch(function(){ msg.textContent='读取持仓失败'; });
+  }
+  $('#btnSet').onclick=open;
+  $('#btnAdd').onclick=function(){rowsBox.appendChild(row())};
+  $('#btnClose').onclick=function(){mask.classList.remove('open')};
+  mask.addEventListener('click',function(e){if(e.target===mask)mask.classList.remove('open')});
+  $('#btnSave').onclick=function(){
+    var list=[];
+    rowsBox.querySelectorAll('.hold-row').forEach(function(d){
+      list.push({code:d.querySelector('.f-code').value.trim(),name:d.querySelector('.f-name').value.trim(),shares:d.querySelector('.f-shares').value.trim()});
+    });
+    var btn=$('#btnSave'); btn.disabled=true; msg.textContent='保存中…';
+    fetch('/portal/api/stock/holdings',{method:'PUT',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({stocks:list})})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
+      .then(function(res){
+        if(res.ok&&res.j.success){ msg.textContent='✓ '+res.j.message; setTimeout(function(){mask.classList.remove('open')},1600); }
+        else { msg.textContent='✗ '+(res.j.detail||'保存失败'); }
+      })
+      .catch(function(){ msg.textContent='保存失败，请重试'; })
+      .finally(function(){btn.disabled=false});
+  };
+})();
+</script>
 </body>
 </html>

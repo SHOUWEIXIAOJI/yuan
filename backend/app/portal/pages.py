@@ -70,12 +70,16 @@ def register_portal(app: FastAPI, static_dir: str) -> None:
         html = html.replace("__BLOG_URL__", blog_url)
         html = html.replace("__PORTAL_HOME__", portal_home)
 
-        # 登录页保持轻量，不注入整条导航
+        # 登录页保持轻量，不注入整条导航；
+        # 自包含页面（data-selfnav，如新版博客首页）保留自己的顶栏，仅注入导航脚本
         if name != "login.html":
-            nav = build_nav(active, logged, portal_home, blog_url)
-            html = re.sub(r'<header class="topbar">.*?</header>', nav, html,
-                          count=1, flags=re.S)
-            if active and active != "home" and '<div class="wrap">' in html:
+            self_nav = 'data-selfnav="1"' in html
+            if not self_nav:
+                nav = build_nav(active, logged, portal_home, blog_url)
+                html = re.sub(r'<header class="topbar">.*?</header>', nav, html,
+                              count=1, flags=re.S)
+            if (not self_nav and active and active != "home"
+                    and '<div class="wrap">' in html):
                 crumb = ('<div class="wrap">\n'
                          '<div class="crumb"><a href="%s">← 返回平台首页</a></div>'
                          % portal_home)
