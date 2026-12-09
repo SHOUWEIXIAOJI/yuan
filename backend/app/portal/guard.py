@@ -58,6 +58,7 @@ PAGE_PREFIXES = (
     "/igv",
     "/messages",
     "/games",
+    "/stock",
 )
 
 

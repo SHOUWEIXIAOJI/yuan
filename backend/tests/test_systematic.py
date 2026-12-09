@@ -106,8 +106,10 @@ def test_auth():
     # 错误密码
     st, b, _ = request(opener_guest, "/portal/api/login", "POST", {"password": "wrong-pass"})
     record("C 登录", "错误密码拒绝", st == 401, f"HTTP {st}")
-    # 正确密码
-    st, b, _ = request(opener_auth, "/portal/api/login", "POST", {"password": "yuan2026"})
+    # 正确密码（从环境变量读，默认与线上 systemd 注入的密码一致）
+    import os as _os
+    _pwd = _os.environ.get("PORTAL_PASSWORD", "123")
+    st, b, _ = request(opener_auth, "/portal/api/login", "POST", {"password": _pwd})
     ok = is_success(st) and json.loads(b).get("success")
     record("C 登录", "正确密码登录", ok, f"HTTP {st}")
     # session

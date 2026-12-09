@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>持仓看板 · 守卫一方</title>
+<link rel="stylesheet" href="/portal/static/portal.css?v=__PORTAL_VERSION__">
+<style>
+.board-frame{width:100%;height:calc(100vh - 210px);min-height:620px;border:1px solid var(--border);border-radius:12px;background:#fff}
+.board-note{color:var(--muted);font-size:12px;margin:10px 0 12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.board-note b{color:var(--accent)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">守卫一方 <small>综合聚合平台</small></div>
+  <nav><a href="/">首页</a></nav>
+</header>
+<div class="wrap">
+  <div class="crumb"><a href="/">← 返回平台首页</a></div>
+  <div class="board-note">
+    <span>数据由云服务器每交易日 16:05 自动更新 · 适用次日操作建议</span>
+    <span>规则：<b>MA20 管生死</b>（铁律） · <b>RSI6 管节奏</b>（建议）</span>
+  </div>
+  <iframe class="board-frame" src="/stock/board" title="持仓操作看板"></iframe>
+</div>
+</body>
+</html>

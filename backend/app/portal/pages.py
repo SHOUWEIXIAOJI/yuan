@@ -23,9 +23,10 @@ NAV_ITEMS = (
     ("igv", "IGV 看板", "/igv/"),
     ("blog", "博客", None),
     ("messages", "通知中心", "/messages/"),
+    ("stock", "持仓看板", "/stock/"),
     ("games", "小游戏", "/games/"),
 )
-AUTH_REQUIRED = ("dashboard", "igv", "messages", "games")
+AUTH_REQUIRED = ("dashboard", "igv", "messages", "stock", "games")
 
 
 def build_nav(active: str, logged: bool, home: str, blog: str) -> str:
@@ -127,4 +128,32 @@ def register_portal(app: FastAPI, static_dir: str) -> None:
     def games_no_slash():
         return RedirectResponse("/games/")
 
-    logger.info("[Portal] 页面路由已注册（统一导航 / /login/ /messages/ /games/）")
+    @app.get("/stock/", include_in_schema=False)
+    def stock_page(request: Request):
+        if not auth.is_logged_in(request):
+            return RedirectResponse("/login/")
+        return render("stock.html", active="stock", request=request)
+
+    @app.get("/stock", include_in_schema=False)
+    def stock_no_slash(request: Request):
+        return RedirectResponse("/stock/")
+
+    @app.get("/stock/board", include_in_schema=False)
+    def stock_board(request: Request):
+        """返回持仓看板原始 HTML，供框架页 iframe 内嵌。受全局鉴权保护。"""
+        board_file = os.environ.get(
+            "PORTAL_STOCK_BOARD",
+            "/www/wwwroot/stock-dashboard/持仓操作看板.html",
+        )
+        try:
+            with open(board_file, "r", encoding="utf-8") as f:
+                html = f.read()
+            return HTMLResponse(content=html)
+        except FileNotFoundError:
+            return HTMLResponse(
+                content="<p style='padding:24px;font-family:sans-serif'>"
+                        "看板尚未生成或文件路径配置有误。</p>",
+                status_code=404,
+            )
+
+    logger.info("[Portal] 页面路由已注册（统一导航 / /login/ /messages/ /stock/ /games/）")
